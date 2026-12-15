@@ -56,6 +56,7 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: 'node',
     // e2e/ holds Playwright specs, run separately with npm run test:e2e.
-    exclude: [...configDefaults.exclude, 'e2e/**'],
+    // .claude/worktrees: other checkouts of this repo (Claude Code sessions), tested in their own right.
+    exclude: [...configDefaults.exclude, 'e2e/**', '.claude/worktrees/**'],
   },
 }))
