@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useSwipeToClose } from '../../../hooks/useSwipeToClose'
 import { Button } from '../Button'
 import { modalStyles as s } from './Modal.styles'
 
@@ -39,6 +40,7 @@ export function Modal({ open, onClose, title, description, wide, children }: Mod
   // from inside the dialog (e.g. selecting text) that ends outside must not close it.
   const pressedOnBackdrop = useRef(false)
   const titleId = useId()
+  const { isSheet, y, backdropOpacity, startDrag, dragProps } = useSwipeToClose(onClose)
   const descriptionId = useId()
   // Read the latest onClose without re-running the open/close effect (which would steal focus).
   const onCloseRef = useRef(onClose)
@@ -71,12 +73,10 @@ export function Modal({ open, onClose, title, description, wide, children }: Mod
     <AnimatePresence>
       {open && (
         <>
-          <motion.div
-            className={s.overlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          />
+          <motion.div className={s.overlay} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            {/* Lightens while a sheet is pulled down, hinting that letting go will close it. */}
+            <motion.div className={s.tint} style={{ opacity: backdropOpacity }} />
+          </motion.div>
           <div
             className={s.positioner}
             onPointerDown={(e) => {
@@ -97,22 +97,28 @@ export function Modal({ open, onClose, title, description, wide, children }: Mod
               className={cn(s.panel, s.width[wide ? 'wide' : 'normal'])}
               initial={{ opacity: 0, y: 40, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 40, scale: 0.98 }}
+              // A sheet keeps sliding down when it closes (also after a swipe); a centred dialog fades.
+              exit={isSheet ? { y: '100%' } : { opacity: 0, y: 40, scale: 0.98 }}
+              style={{ y }}
               transition={{ type: 'spring', damping: 30, stiffness: 380 }}
+              {...dragProps}
             >
-              <div className={s.handle} />
-              <div className={s.header}>
-                <div className={s.titleWrap}>
-                  <h2 id={titleId} className={s.title}>
-                    {title}
-                  </h2>
-                  {description && (
-                    <p id={descriptionId} className={s.description}>
-                      {description}
-                    </p>
-                  )}
+              {/* On phones, dragging the handle or title down closes the sheet. */}
+              <div className={s.grabArea} onPointerDown={startDrag}>
+                <div className={s.handle} />
+                <div className={s.header}>
+                  <div className={s.titleWrap}>
+                    <h2 id={titleId} className={s.title}>
+                      {title}
+                    </h2>
+                    {description && (
+                      <p id={descriptionId} className={s.description}>
+                        {description}
+                      </p>
+                    )}
+                  </div>
+                  <Button variant="ghost" size="sm" iconOnly icon={X} aria-label="Close" onClick={onClose} />
                 </div>
-                <Button variant="ghost" size="sm" iconOnly icon={X} aria-label="Close" onClick={onClose} />
               </div>
               <div className={s.body}>{children}</div>
             </motion.div>
