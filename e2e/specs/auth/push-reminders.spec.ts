@@ -88,7 +88,8 @@ test('turning reminders off removes this device', async ({ reminders, backend })
   await reminders.turnOffButton.click()
 
   await expect.poll(() => backend.pushRemoved).toEqual([DEVICE])
-  expect((await reminders.pushService()).unsubscribed).toBe(true)
+  // The app unsubscribes the browser after the server call, so wait for it rather than checking once.
+  await expect.poll(async () => (await reminders.pushService()).unsubscribed).toBe(true)
   await expect(reminders.turnOnButton).toBeVisible()
 })
 
