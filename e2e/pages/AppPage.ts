@@ -28,6 +28,27 @@ export class AppPage {
     return this.page.getByRole('heading', { level: 1, name })
   }
 
+  /** The phone's top bar (brand, organisation and bell); hidden on desktop. */
+  get topBar() {
+    return this.page.getByRole('banner')
+  }
+
+  /** The phone's bottom tab bar (the visible "Main" navigation); hidden on desktop. */
+  get tabBar() {
+    return this.page.getByRole('navigation', { name: 'Main' }).locator('visible=true')
+  }
+
+  /** How see-through a bar's background is (1 = solid) and its space above its contents, in px. */
+  async barLook(bar: Locator): Promise<{ opacity: number; paddingTop: number }> {
+    return bar.evaluate((el) => {
+      const style = getComputedStyle(el)
+      // Chrome reports colours as e.g. "oklab(0.97 0 -0.01 / 0.75)" or "rgba(1, 2, 3, 0.75)"; no alpha means solid.
+      const color = style.backgroundColor
+      const alpha = color.match(/\/\s*([\d.]+)\s*\)$/) ?? color.match(/^rgba\([^)]*,\s*([\d.]+)\s*\)$/)
+      return { opacity: alpha ? Number(alpha[1]) : 1, paddingTop: parseFloat(style.paddingTop) }
+    })
+  }
+
   async openNewLoan() {
     await this.newLoanButton.click()
   }
