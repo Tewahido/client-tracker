@@ -21,9 +21,10 @@ export const appShellStyles = {
   backendLocal: 'bg-amber-400',
   backendCloud: 'bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400',
 
-  /* Mobile top bar */
+  /* Mobile top bar: solid, so lists scrolling underneath don't blur through it, with
+     room above its contents (below the status bar or notch on phones). */
   topbar:
-    'sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-bg/75 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur-xl lg:hidden',
+    'sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-bg px-4 pt-[max(1rem,calc(env(safe-area-inset-top)+0.5rem))] pb-3 lg:hidden',
   topbarBrand: 'flex min-w-0 items-center gap-2',
   topbarMark: 'h-8 w-8 shrink-0 rounded-lg',
   topbarName: 'text-base font-extrabold tracking-tight',
@@ -34,9 +35,8 @@ export const appShellStyles = {
 
   main: 'mx-auto w-full max-w-6xl px-4 pt-6 pb-32 sm:px-6 lg:px-8 lg:pt-2 lg:pb-12',
 
-  /* Mobile bottom tab bar */
-  tabbar:
-    'fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden',
+  /* Mobile bottom tab bar: solid like the top bar, so the list doesn't show through. */
+  tabbar: 'fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden',
   tabbarInner: 'mx-auto grid h-16 max-w-md grid-cols-5 items-center px-2',
   tab: 'flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-muted transition-colors',
   tabActive: 'text-brand-600 dark:text-brand-300',
